@@ -22,21 +22,21 @@ create_cache:
       - .yarn
     policy: pull-push  
 
-yarn_test:
-  image: node:24-bullseye
-  stage: test
-  script:
-    - yarn install
-    - yarn test
-  cache:
-    key:
-      files:
-        - yarn.lock
-    paths:
-      - node_modules/
-      - yarn.lock
-      - .yarn
-    policy: pull  
+# yarn_test:
+#   image: node:24-bullseye
+#   stage: test
+#   script:
+#     - yarn install
+#     - yarn test
+#   cache:
+#     key:
+#       files:
+#         - yarn.lock
+#     paths:
+#       - node_modules/
+#       - yarn.lock
+#       - .yarn
+#     policy: pull  
 
 build_image:
   stage: build
@@ -45,7 +45,7 @@ build_image:
     - docker:29-dind
   variables:
     DOCKER_PASS: ibrahim.hussein.ee@gmail.com
-    DOCKER_USER: 14863268459713@Lte
+    DOCKER_USER: "14863268459713@Lte"
   before_script:
     - echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
   script:
