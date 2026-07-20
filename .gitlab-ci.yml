@@ -7,20 +7,20 @@ stages:
   - test
   - build
 
-create_cache:
-  image: node:24-bullseye
-  stage: cache
-  script:
-    - yarn install
-  cache:
-    key:
-      files:
-        - yarn.lock
-    paths:
-      - node_modules/
-      - yarn.lock
-      - .yarn
-    policy: pull-push  
+# create_cache:
+#   image: node:24-bullseye
+#   stage: cache
+#   script:
+#     - yarn install
+#   cache:
+#     key:
+#       files:
+#         - yarn.lock
+#     paths:
+#       - node_modules/
+#       - yarn.lock
+#       - .yarn
+#     policy: pull-push  
 
 # yarn_test:
 #   image: node:24-bullseye
