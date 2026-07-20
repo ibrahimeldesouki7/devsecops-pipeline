@@ -1,5 +1,5 @@
 variables:
-  IMAGE_NAME: iTotti10/demo-app
+  IMAGE_NAME: itotti10/demo
   IMAGE_TAG: juice-shop-1.1
 
 stages:
