@@ -44,8 +44,8 @@ build_image:
   services:
     - docker:29-dind
   variables:
-    DOCKER_PASS: iTotti10
-    DOCKER_USER: "14863268459713@Lte"
+    DOCKER_PASS: "14863268459713@Lte"
+    DOCKER_USER: iTotti10
   before_script:
     - echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
   script:
