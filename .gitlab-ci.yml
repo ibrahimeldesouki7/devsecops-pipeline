@@ -7,36 +7,76 @@ stages:
   - test
   - build
 
-# create_cache:
-#   image: node:24-bullseye
-#   stage: cache
-#   script:
-#     - yarn install
-#   cache:
-#     key:
-#       files:
-#         - yarn.lock
-#     paths:
-#       - node_modules/
-#       - yarn.lock
-#       - .yarn
-#     policy: pull-push  
+create_cache:
+  image: node:24-bullseye
+  stage: cache
+  script:
+    - yarn install
+  cache:
+    key:
+      files:
+        - yarn.lock
+    paths:
+      - node_modules/
+      - yarn.lock
+      - .yarn
+    policy: pull-push  
 
-# yarn_test:
-#   image: node:24-bullseye
-#   stage: test
-#   script:
-#     - yarn install
-#     - yarn test
-#   cache:
-#     key:
-#       files:
-#         - yarn.lock
-#     paths:
-#       - node_modules/
-#       - yarn.lock
-#       - .yarn
-#     policy: pull  
+yarn_test:
+  image: node:24-bullseye
+  stage: test
+  dependencies:
+    - create_cache
+  script:
+    - yarn test
+  cache:
+    key:
+      files:
+        - yarn.lock
+    paths:
+      - node_modules/
+      - yarn.lock
+      - .yarn
+    policy: pull  
+
+gitleaks:
+  stage: test
+  image:
+    name: zricethezav/gitleaks
+    entrypoint: [""]
+  script:
+    - gitleaks detect --verbose --source . -f json -r gitleaks.json
+  allow_failure: true
+  artifacts:
+    when: always
+    paths:
+      - gitleaks.json
+
+njsscan:
+  stage: test
+  image: python
+  before_script:
+    - pip3 install --upgrade njsscan
+  script:
+    - njsscan --exit-warning . --sarif -o njsscan.sarif
+  allow_failure: true
+  artifacts:
+    when: always
+    paths:
+      - njsscan.sarif
+
+semgrep:
+  stage: test
+  image: returntocorp/semgrep
+  variables:
+    SEMGREP_RULES: p/javascript
+  script:
+    - semgrep ci --json --output semgrep.json
+  allow_failure: true
+  artifacts:
+    when: always
+    paths:
+      - semgrep.json  
 
 build_image:
   stage: build
