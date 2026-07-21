@@ -27,6 +27,8 @@ yarn_test:
   stage: test
   dependencies:
     - create_cache
+  before_script:
+    - yarn global add @angular/cli
   script:
     - yarn test
   cache:
