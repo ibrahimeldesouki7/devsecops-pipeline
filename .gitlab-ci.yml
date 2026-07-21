@@ -53,7 +53,7 @@ gitleaks:
 
 njsscan:
   stage: test
-  image: python
+  image: python:3.12-slim
   before_script:
     - pip3 install --upgrade njsscan
   script:
