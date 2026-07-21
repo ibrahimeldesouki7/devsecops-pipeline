@@ -25,11 +25,8 @@ create_cache:
 yarn_test:
   image: node:24-bullseye
   stage: test
-  dependencies:
-    - create_cache
-  before_script:
-    - yarn global add @angular/cli
   script:
+    - yarn install
     - yarn test
   cache:
     key:
