@@ -55,9 +55,9 @@ njsscan:
   stage: test
   image: python:3.12-slim
   before_script:
-    - pip3 install --upgrade njsscan
+    - pip3 install --upgrade njsscan==0.4.3
   script:
-    - njsscan --exit-warning . --sarif -o njsscan.sarif
+    - njsscan --exit-info --exit-warning . --sarif -o njsscan.sarif
   allow_failure: true
   artifacts:
     when: always
