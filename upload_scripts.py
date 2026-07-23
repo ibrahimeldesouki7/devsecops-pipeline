@@ -10,7 +10,7 @@ elif file_name == 'semgrep.json':
     scan_type = 'Semgrep JSON Report'
 
 headers={
-    'Authentication': 'Token a608c6792a0909d8d2e2b8415bec87036835e161'
+    'Authorization': 'Token a608c6792a0909d8d2e2b8415bec87036835e161'
 }
 
 url = 'https://demo.defectdojo.org/api/v2/import-scan/'
