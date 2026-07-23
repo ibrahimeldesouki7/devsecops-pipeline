@@ -84,6 +84,9 @@ upload_reports:
   when: always
   before_script:
   - pip3 install requests
+  - pwd
+  - ls -la
+  - find . -name "*.py"
   script:
   - python3 upload_reports.py gitleaks.json
   - python3 upload_reports.py njsscan.sarif
