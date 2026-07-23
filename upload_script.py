@@ -18,13 +18,13 @@ url = 'https://demo.defectdojo.org/api/v2/import-scan/'
 data = {
     'active': True,
     'verified': True,
-    'scan_type': 'Gitleaks Scan',
+    'scan_type': scan_type,
     'minimum_severity': 'Low',
     'engagement': 20
 }
 
 files = {
-    'file': open('gitleaks.json', 'rb')
+    'file': open(file_name, 'rb')
 }
 
 response = requests.post(url, headers=headers, data=data, files=files)
