@@ -77,6 +77,18 @@ semgrep:
     paths:
       - semgrep.json  
 
+upload_reports:
+  stage: test
+  image: python
+  needs: ["gitleaks", "njsscan", "semgrep"]
+  when: always
+  before_script:
+  - pip3 install requests
+  script:
+  - python3 upload_reports.py gitleaks.json
+  - python3 upload_reports.py njsscan.sarif
+  - python3 upload_reports.py semgrep.json
+
 build_image:
   stage: build
   image: docker:29
