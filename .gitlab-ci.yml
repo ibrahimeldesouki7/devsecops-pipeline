@@ -77,7 +77,7 @@ semgrep:
     paths:
       - semgrep.json  
 
-retire.js:
+retire:
   stage: test
   image: node:18-bullseye
   cache:
