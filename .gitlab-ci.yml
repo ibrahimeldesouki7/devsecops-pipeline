@@ -136,7 +136,7 @@ deploy_image:
   image: debian:bullseye-slim
   before_script:
     - apt update -y && apt install openssh-client -y
-    - eval $(ssh-agent -S)
+    - eval $(ssh-agent -s)
     - chmod 400 "$SSH_PRIVATE_KEY"
     - ssh-add "$SSH_PRIVATE_KEY"
     - mkdir -p ~/.ssh
