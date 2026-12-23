@@ -1,39 +1,56 @@
-import requests
+import os
 import sys
+import requests
+
+SCAN_TYPES = {
+    "gitleaks.json": "Gitleaks Scan",
+    "njsscan.sarif": "SARIF",
+    "semgrep.json": "Semgrep JSON Report",
+    "retire.json": "Retire.js Scan",
+    "trivy.json": "Trivy Scan",
+}
+
+if len(sys.argv) != 2:
+    raise SystemExit("Usage: python upload_reports.py <report-file>")
+
 file_name = sys.argv[1]
-scan_type = ''
-if file_name == 'gitleaks.json':
-    scan_type = 'Gitleaks Scan'
-elif file_name == 'njsscan.sarif':
-    scan_type = 'SARIF'
-elif file_name == 'semgrep.json':
-    scan_type = 'Semgrep JSON Report'
-elif file_name == 'retire.json':
-    scan_type = 'Retire.js Scan'
-elif file_name == 'trivy.json':
-    scan_type = 'Trivy Scan'
+scan_type = SCAN_TYPES.get(os.path.basename(file_name))
+if not scan_type:
+    raise SystemExit(f"Unsupported report type: {file_name}")
+if not os.path.isfile(file_name):
+    raise SystemExit(f"Report file not found: {file_name}")
 
-headers={
-    'Authorization': 'Token a608c6792a0909d8d2e2b8415bec87036835e161'
-}
+token = os.getenv("DEFECTDOJO_API_TOKEN")
+if not token:
+    raise SystemExit("DEFECTDOJO_API_TOKEN is not set")
 
-url = 'https://demo.defectdojo.org/api/v2/import-scan/'
+url = os.getenv(
+    "DEFECTDOJO_API_URL",
+    "https://demo.defectdojo.org/api/v2/import-scan/",
+)
+engagement = os.getenv("DEFECTDOJO_ENGAGEMENT_ID", "20")
 
+headers = {"Authorization": f"Token {token}"}
 data = {
-    'active': True,
-    'verified': True,
-    'scan_type': scan_type,
-    'minimum_severity': 'Low',
-    'engagement': 20
+    "active": True,
+    "verified": True,
+    "scan_type": scan_type,
+    "minimum_severity": "Low",
+    "engagement": engagement,
 }
 
-files = {
-    'file': open(file_name, 'rb')
-}
-
-response = requests.post(url, headers=headers, data=data, files=files)
+with open(file_name, "rb") as report:
+    response = requests.post(
+        url,
+        headers=headers,
+        data=data,
+        files={"file": report},
+        timeout=60,
+    )
 
 if response.status_code == 201:
-    print('scan results imported successfully')
+    print(f"{scan_type} imported successfully")
 else:
-    print(f'Failed to import scan results: {response.content}')
+    raise SystemExit(
+        f"DefectDojo import failed ({response.status_code}): {response.text}"
+    )
