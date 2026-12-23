@@ -119,13 +119,16 @@ jobs:
           path: reports
         continue-on-error: true
       - name: Upload reports to DefectDojo
-        if: ${{ secrets.DEFECTDOJO_API_TOKEN != '' }}
         continue-on-error: true
         env:
           DEFECTDOJO_API_TOKEN: ${{ secrets.DEFECTDOJO_API_TOKEN }}
           DEFECTDOJO_API_URL: ${{ vars.DEFECTDOJO_API_URL }}
           DEFECTDOJO_ENGAGEMENT_ID: ${{ vars.DEFECTDOJO_ENGAGEMENT_ID }}
         run: |
+          if [ -z "$DEFECTDOJO_API_TOKEN" ]; then
+            echo "DEFECTDOJO_API_TOKEN is not configured; skipping report import."
+            exit 0
+          fi
           python -m pip install requests
           for report in gitleaks.json njsscan.sarif semgrep.json retire.json trivy.json; do
             if [ -f "$report" ]; then python3 upload_reports.py "$report"; fi
@@ -159,19 +162,14 @@ jobs:
           INSTANCE_ID: ${{ secrets.TEST_INSTANCE_ID }}
           REGISTRY: ${{ steps.ecr.outputs.registry }}
           IMAGE_TAG: ${{ github.sha }}
+          IMAGE_URI: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+          AWS_REGION: ${{ env.AWS_REGION }}
         run: |
           test -n "$INSTANCE_ID" || { echo "Set TEST_INSTANCE_ID secret first"; exit 1; }
-          IMAGE_URI="$REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
           COMMANDS=$(python3 -c 'import json,os; r=os.environ["REGISTRY"]; i=os.environ["IMAGE_URI"]; region=os.environ["AWS_REGION"]; print(json.dumps({"commands":[f"aws ecr get-login-password --region {region} | docker login --username AWS --password-stdin {r}",f"docker pull {i}","docker stop juice-shop || true","docker rm juice-shop || true",f"docker run -d --name juice-shop -p 3000:3000 {i}"]}))')
           COMMAND_ID=$(aws ssm send-command --instance-ids "$INSTANCE_ID" --document-name AWS-RunShellScript --parameters "$COMMANDS" --query 'Command.CommandId' --output text)
           aws ssm wait command-executed --command-id "$COMMAND_ID" --instance-id "$INSTANCE_ID"
           aws ssm get-command-invocation --command-id "$COMMAND_ID" --instance-id "$INSTANCE_ID"
-        env:
-          INSTANCE_ID: ${{ secrets.TEST_INSTANCE_ID }}
-          REGISTRY: ${{ steps.ecr.outputs.registry }}
-          IMAGE_TAG: ${{ github.sha }}
-          IMAGE_URI: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
-          AWS_REGION: ${{ env.AWS_REGION }}
       - name: OWASP ZAP baseline scan
         if: ${{ vars.TEST_APP_URL != '' }}
         run: |
