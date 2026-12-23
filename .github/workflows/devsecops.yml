@@ -11,6 +11,11 @@ on:
         required: true
         default: false
         type: boolean
+      deploy_prod:
+        description: Run the original production deployment placeholder (currently echo-only)
+        required: true
+        default: false
+        type: boolean
 permissions:
   contents: read
   id-token: write
@@ -30,7 +35,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: yarn
       - name: Install dependencies
         run: |
           corepack enable
@@ -191,3 +195,11 @@ jobs:
             zap-full.xml
           if-no-files-found: warn
           retention-days: 7
+
+  deploy-production-placeholder:
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy_prod
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Original production job placeholder
+        run: echo "The original GitLab deploy_prod job only printed a message. Configure a real production deployment before using this job."
